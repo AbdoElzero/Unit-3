@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختبار الوحدة الثالثة: أمن المعلومات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#14213d;--mute:#5b6b88;--line:#cdd8ec;--accent:#2457d6;--accent-ink:#fff;--ok:#0f7b4d;--okbg:#dff5ea;--bad:#b3261e;--badbg:#fde4e2;--sel:#e3ebff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--card:#18223a;--ink:#e8eefc;--mute:#9fb0d0;--line:#2b3a5c;--accent:#7aa2ff;--accent-ink:#0f1626;--ok:#6fe0a8;--okbg:#12382a;--bad:#ff8f87;--badbg:#44201e;--sel:#243660}}
+:root[data-theme="dark"]{--bg:#0f1626;--card:#18223a;--ink:#e8eefc;--mute:#9fb0d0;--line:#2b3a5c;--accent:#7aa2ff;--accent-ink:#0f1626;--ok:#6fe0a8;--okbg:#12382a;--bad:#ff8f87;--badbg:#44201e;--sel:#243660}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.8;font-size:17px}
+main{max-width:720px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.35rem;margin:6px 0 2px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.95rem}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;color:var(--accent);border:1.5px solid var(--accent);border-radius:99px;padding:0 12px;margin-bottom:8px}
+.q{font-size:1.15rem;font-weight:600;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:right;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--sel);border-color:var(--accent)}
+.opt:focus-visible,select:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.tfrow{display:flex;gap:10px}.tfrow .opt{text-align:center;margin:0;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0;flex-wrap:wrap}
+select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;max-width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--bad);background:var(--badbg)}
+.fill{line-height:2.6}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.98rem}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.fb span{color:var(--ink)}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 22px;cursor:pointer;margin-top:14px}
+.btn.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.hide{display:none}
+.score{font-size:2.4rem;font-weight:800;margin:0}
+.types{list-style:none;padding:0;margin:12px 0}
+.types li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>اختبر نفسك: الوحدة الثالثة (أول 3 دروس)</h1>
+<p class="sub">أمن المعلومات، المصادقة وكلمات المرور، الاحتيال وسياسة الأمن. اختر الإجابة وشوف الشرح فورًا.</p>
+<div class="bar"><i id="bar"></i></div>
+<div class="meta"><span id="cnt"></span><span id="sc"></span></div>
+<div id="stage"></div>
+</main>
+<script>
+const T={mcq:'اختيار من متعدد',tf:'صح أو خطأ',match:'توصيل',fill:'أكمل الفراغ'};
+const M=(l,q,o,a,e)=>({t:'mcq',l,q,o,a,e}),F=(l,q,a,e)=>({t:'tf',l,q,a,e}),X=(l,q,items,opts,a,e)=>({t:'match',l,q,items,opts,a,e}),B=(l,q,bank,a,e)=>({t:'fill',l,q,bank,a,e});
+const ALL=[
+M('1','عملية إدارة المعلومات بشكل صحيح والحفاظ عليها آمنة تسمى:',['الاختراق','التشفير','التوافرية','أمن المعلومات'],3,'أمن المعلومات (Information security).'),
+M('1','السرية (Confidentiality) تعني:',['أن يتمكن الأفراد المصرح لهم فقط من الوصول إلى المعلومات','ألا يتم تدمير المعلومات أو العبث بها','إمكانية الوصول إلى المعلومات في أي وقت','تشفير المعلومات دائمًا'],0,'السرية: الوصول للمصرح لهم فقط. السلامة: عدم العبث. التوافرية: الوصول عند الحاجة.'),
+M('1','تسبب هجوم إلكتروني في تعطيل موقع ويب. أي عنصر من عناصر أمن المعلومات تعرض للخطر؟',['السرية','السلامة','التوافرية','الاختراق'],2,'عندما تصبح المعلومات غير متاحة عند الحاجة تتعرض التوافرية للخطر.'),
+M('1','برنامج متنكر على أنه برنامج شرعي، يتسلل إلى النظام ويبدأ الهجمات بهدوء:',['الدودة','حصان طروادة','برنامج الإعلانات','الفيروس'],1,'حصان طروادة (Trojan horse).'),
+M('1','برنامج يجعل البيانات غير قابلة للوصول ويطالب بفدية لاستعادتها:',['برنامج الفدية','برنامج التجسس','مسجل لوحة المفاتيح','الدودة'],0,'برنامج الفدية (Ransomware).'),
+F('1','الاختراق (Cracking) هو الوصول إلى نظام بشكل غير قانوني للتلاعب بالبيانات أو محوها أو سرقتها.',true,'صحيح، ويسمى مرتكبه المخترق (cracker).'),
+F('1','برنامج التجسس يجمع المعلومات الشخصية دون علم المستخدم ويرسلها إلى أطراف ثالثة.',true,'صحيح. ومن أنواعه مسجل لوحة المفاتيح.'),
+F('1','عندما يتمكن أفراد غير مصرح لهم من عرض المعلومات تتعرض السلامة للخطر.',false,'خطأ. في هذه الحالة تتعرض السرية للخطر.'),
+X('1','وصّل كل وصف بنوع البرنامج الضار:',['برنامج ينسخ نفسه وينتشر عبر الإنترنت','برنامج يعرض إعلانات غير مرغوب فيها','برنامج مصمم لإحداث ضرر متعمد مثل تدمير البيانات','برنامج يراقب ويسجل ضغطات المفاتيح'],['فيروس الكمبيوتر','الدودة','مسجل لوحة المفاتيح','برنامج الإعلانات'],[1,3,0,2],'راجع أنواع البرمجيات الخبيثة في الدرس 1-3.'),
+B('1','الحالة التي لم يتم فيها تدمير المعلومات أو العبث بها أو محوها تسمى ___.',['السلامة','السرية','التوافرية'],[0],'السلامة (Integrity).'),
+B('1','___ مصطلح عام للبرامج الضارة المصممة لإلحاق الضرر بأجهزة الكمبيوتر.',['البرمجيات الخبيثة','جدار الحماية','التشفير'],[0],'البرمجيات الخبيثة (Malware).'),
+M('2','أي كلمة مرور أقوى وفق الإرشادات؟',['تاريخ ميلادك','اسمك مع رقم هاتفك','نفس كلمة مرور خدمة أخرى','سلسلة طويلة تجمع الأحرف الكبيرة والصغيرة والأرقام والرموز'],3,'استخدم سلسلة طويلة وامزج الأحرف والأرقام والرموز، ولا تستخدم معلومات شخصية.'),
+M('2','عملية التحقق من هوية المستخدم على كمبيوتر أو شبكة تسمى:',['المصادقة','التشفير','الاختراق','التزوير'],0,'المصادقة (Authentication).'),
+M('2','المصادقة باستخدام بصمة الإصبع أو قزحية العين تسمى:',['القائمة على المعرفة','القائمة على الحيازة','البيومترية','متعددة الخطوات'],2,'المصادقة البيومترية تستخدم الخصائص الفيزيائية أو السلوكية للفرد.'),
+M('2','نظام مثبت عند نقاط دخول الشبكة لمنع الوصول غير المصرح به من الخارج وتسرب البيانات من الداخل:',['برنامج مكافحة الفيروسات','جدار الحماية','كلمة المرور لمرة واحدة','التحكم في الوصول'],1,'جدار الحماية (Firewall).'),
+M('2','كم عدد التركيبات الممكنة لكلمة مرور من 3 أحرف باستخدام الأرقام 0-9 والحروف a-z؟',['108','1296','46656','9999'],2,'عدد الرموز 36، فالتركيبات = 36 × 36 × 36 = 46656.'),
+F('2','من الأفضل الاستمرار في استخدام كلمة المرور الافتراضية الأولية دون تغييرها.',false,'خطأ. يجب تغيير كلمة المرور الأولية لاحتمال تسربها.'),
+F('2','المصادقة الثنائية بعاملين مختلفين تجمع نوعين مختلفين من العوامل مثل المعرفة والحيازة.',true,'صحيح. مثل رقم PIN ورمز عبر SMS.'),
+F('2','يكفي تحديث تعريفات الفيروسات دون تحديث نظام التشغيل والتطبيقات.',false,'خطأ. يجب أيضًا تحديث نظام التشغيل والتطبيقات لمنع الثغرات الأمنية.'),
+X('2','وصّل كل مثال بنوع المصادقة:',['رقم PIN ورمز عبر SMS','بصمة الإصبع أو القزحية','معرف المستخدم وكلمة المرور','بطاقة ذكية أو كلمة مرور لمرة واحدة'],['القائمة على المعرفة','البيومترية','القائمة على الحيازة','الثنائية بعاملين مختلفين'],[3,1,0,2],'راجع جدول أنواع المصادقة في الدرس 2-3.'),
+B('2','كلمة المرور ___ تتغير على فترات منتظمة ولا يمكن استخدامها إلا مرة واحدة.',['لمرة واحدة','الافتراضية','المسربة'],[0],'كلمة المرور لمرة واحدة (One-time password).'),
+B('2','طريقة للحد من الوصول بحيث يسمح فقط لمستخدمين محددين تسمى ___.',['التحكم في الوصول','التشفير','التصيد'],[0],'التحكم في الوصول (Access control)، ويتم التحقق منهم بالمصادقة.'),
+M('3','فاتورة تصدر لشخص مقابل خدمة وهمية لم يستخدمها أبدًا تسمى:',['التصيد','الفاتورة الاحتيالية','التزوير','التجسس المباشر'],1,'الفاتورة الاحتيالية (Fraudulent billing).'),
+M('3','النقر على رابط يؤدي إلى رسالة تدعي إبرام عقد ثم تطلب دفع مبالغ يسمى:',['الاحتيال بنقرة واحدة','التصيد','البحث في المهملات','انتحال الشخصية'],0,'الاحتيال بنقرة واحدة (One-click fraud).'),
+M('3','احتيال يستخدم مواقع ويب مزيفة متنكرة كمؤسسات مالية لسرقة PIN وتفاصيل الحساب:',['التزوير','الدودة','التصيد','الفاتورة الاحتيالية'],2,'التصيد (Phishing).'),
+M('3','التلصص على الشاشة أو لوحة مفاتيح شخص لسرقة كلمة المرور يسمى:',['التجسس المباشر (Shoulder surfing)','التزوير','التصيد','البحث في المهملات'],0,'التجسس المباشر (Shoulder surfing).'),
+M('3','استخراج البيانات بشكل غير قانوني من بطاقة ائتمان لإنشاء بطاقة مزورة يسمى:',['التصيد','التزوير (Skimming)','الاحتيال بنقرة واحدة','انتحال الشخصية'],1,'التزوير (Skimming).'),
+F('3','البحث في المهملات للحصول على معلومات سرية تم التخلص منها من أساليب الهندسة الاجتماعية.',true,'صحيح. ويسمى Dumpster diving.'),
+F('3','التصيد برنامج يسرق المعلومات من داخل الكمبيوتر دون علم المستخدم.',false,'خطأ. هذا وصف برنامج التجسس، أما التصيد فاحتيال بمواقع مزيفة.'),
+F('3','تتكون سياسة أمن المعلومات من السياسة الأساسية ومعايير الأمان وإجراءات التنفيذ وقواعد التشغيل.',true,'صحيح. وهي مستويات متدرجة من العام إلى التفصيلي.'),
+X('3','وصّل كل وصف بالمصطلح المناسب:',['البحث في المهملات عن معلومات سرية','التظاهر بأنك شخص آخر للحصول على معلومات','التلصص على شاشة شخص أو لوحة مفاتيحه','استغلال علم النفس البشري أو الإهمال للحصول على معلومات'],['التجسس المباشر','انتحال الشخصية','البحث في المهملات','الهندسة الاجتماعية'],[2,1,0,3],'انتحال الشخصية والتجسس المباشر والبحث في المهملات من أساليب الهندسة الاجتماعية.'),
+B('3','تتكون سياسة أمن المعلومات من السياسة الأساسية و___ وإجراءات التنفيذ وقواعد التشغيل.',['معايير الأمان','التشفير','التصيد'],[0],'معايير الأمان تحدد القواعد اللازمة لتطبيق السياسة الأساسية عمليًا.'),
+B('3','الهندسة الاجتماعية طريقة للحصول على المعلومات بشكل احتيالي باستغلال علم ___ البشري أو الإهمال.',['النفس','الحاسب','الشبكات'],[0],'استغلال علم النفس البشري أو قلة الوعي.')
+];
+let Q=ALL,mode='all',shufLast=false,i=0,score=0,done=false;const per={};const st=document.getElementById('stage');
+function start(k,s){mode=k;shufLast=s;Q=k==='all'?[...ALL]:ALL.filter(q=>q.l===k);if(s)Q.sort(()=>Math.random()-.5);i=0;score=0;for(const x in per)delete per[x];show()}
+function menu(){st.innerHTML='';for(const x in per)delete per[x];document.getElementById('bar').style.width='0';document.getElementById('cnt').textContent='اختر ما تريد حله';document.getElementById('sc').textContent='';
+const c=$('<div class="card"><p class="q">تحب تحل إيه؟</p></div>');
+[['1','الدرس 1-1: المعلومات والوسائط'],['2','الدرس 2-1: أخلاقيات المعلومات'],['all','الدرسين مع بعض']].forEach(([k,l])=>{const n=k==='all'?ALL.length:ALL.filter(q=>q.l===k).length;const b=$('<button class="opt"></button>');b.textContent=l+' ('+n+' سؤال)';b.onclick=()=>start(k,document.getElementById('shuf').checked);c.appendChild(b)});
+c.appendChild($('<label class="sub"><input type="checkbox" id="shuf"> ترتيب الأسئلة عشوائي</label>'));st.appendChild(c)}
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+function head(){document.getElementById('bar').style.width=(i/Q.length*100)+'%';document.getElementById('cnt').textContent='سؤال '+Math.min(i+1,Q.length)+' من '+Q.length;document.getElementById('sc'). textContent='النتيجة: '+score}
+function finish(ok,q,fbExtra){
+  done=true;per[q.t]=per[q.t]||[0,0];per[q.t][1]++;if(ok){score++;per[q.t][0]++}
+  const f=$('<div class="fb '+(ok?'ok':'bad')+'"><b>'+(ok?'إجابة صحيحة':'إجابة غير صحيحة')+'</b><span>'+q.e+'</span></div>');
+  card.appendChild(f);
+  const b=$('<button class="btn">'+(i===Q.length-1?'شوف النتيجة':'السؤال التالي')+'</button>');b.onclick=()=>{i++;show()};card.appendChild(b);b.focus();
+  document.getElementById('sc').textContent='النتيجة: '+score;
+}
+let card;
+function show(){
+  done=false;st.innerHTML='';
+  if(i>=Q.length)return result();
+  head();const q=Q[i];
+  card=$('<div class="card"><span class="tag">'+T[q.t]+'</span><p class="q"></p></div>');
+  const qp=card.querySelector('.q');
+  if(q.t==='mcq'){qp.textContent=q.q;q.o.forEach((o,k)=>{const b=$('<button class="opt"></button>');b.textContent=o;b.onclick=()=>{if(done)return;card.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok')});if(k!==q.a)b.classList.add('bad');finish(k===q.a,q)};card.appendChild(b)})}
+  if(q.t==='tf'){qp.textContent=q.q;const r=$('<div class="tfrow"></div>');[['صح',true],['خطأ',false]].forEach(([l,v])=>{const b=$('<button class="opt"></button>');b.textContent=l;b.onclick=()=>{if(done)return;r.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if((j===0)===q.a)x.classList.add('ok')});if(v!==q.a)b.classList.add('bad');finish(v===q.a,q)};r.appendChild(b)});card.appendChild(r)}
+  if(q.t==='match'||q.t==='fill'){
+    const opts=q.t==='match'?q.opts:q.bank;const sels=[];
+    const mk=()=>{const s=document.createElement('select');s.innerHTML='<option value="">اختر</option>'+opts.map((o,k)=>'<option value="'+k+'">'+o+'</option>').join('');sels.push(s);return s};
+    if(q.t==='match'){qp.textContent=q.q;q.items.forEach(l=>{const r=$('<div class="row"><span></span></div>');r.firstChild.textContent=l;r.appendChild(mk());card.appendChild(r)})}
+    else{const p=$('<p class="fill"></p>');q.q.split('___').forEach((part,k,arr)=>{p.appendChild(document.createTextNode(part));if(k<arr.length-1)p.appendChild(mk())});qp.replaceWith(p);
+      const n=$('<p class="sub">اختر الكلمة المناسبة لكل فراغ.</p>');p.after(n)}
+    const b=$('<button class="btn">تحقق من الإجابة</button>');
+    b.onclick=()=>{if(done)return;if(sels.some(s=>s.value===''))return alert('لازم تختار إجابة لكل بند الأول.');let all=true;sels.forEach((s,k)=>{const ok=+s.value===q.a[k];if(!ok)all=false;s.classList.add(ok?'ok':'bad');if(!ok){s.title='الصحيح: '+opts[q.a[k]]}s.disabled=true});b.remove();
+      if(!all){const c=$('<p class="sub"></p>');c.textContent='الإجابات الصحيحة: '+q.a.map(k=>opts[k]).join(' | ');card.appendChild(c)}
+      finish(all,q)};
+    card.appendChild(b)}
+  st.appendChild(card);
+}
+function result(){
+  document.getElementById('bar').style.width='100%';document.getElementById('cnt').textContent='انتهى الاختبار';
+  const pct=Math.round(score/Q.length*100);
+  const msg=pct>=85?'ممتاز! أنت متمكن من الفصل.':pct>=60?'كويس! راجع النقاط اللي غلطت فيها.':'محتاج مراجعة تانية للشرح، وبعدها جرب من جديد.';
+  const c=$('<div class="card"><p class="score"></p><p></p><ul class="types"></ul></div>');
+  c.querySelector('.score').textContent=score+' / '+Q.length;c.children[1].textContent=msg;
+  const ul=c.querySelector('.types');Object.keys(T).forEach(k=>{if(per[k]){const li=document.createElement('li');li.innerHTML='<span>'+T[k]+'</span><span>'+per[k][0]+' / '+per[k][1]+'</span>';ul.appendChild(li)}});
+  const b=$('<button class="btn">ابدأ من جديد</button>');b.textContent='أعد نفس الاختبار';b.onclick=()=>start(mode,shufLast);c.appendChild(b);const b2=$('<button class="btn alt">اختر قسمًا آخر</button>');b2.style.marginInlineStart='10px';b2.onclick=menu;c.appendChild(b2);st.appendChild(c);
+}
+const mem={};
+function getH(k){try{const v=localStorage.getItem('u3h');if(v){return JSON.parse(v)[k]||[]}}catch(e){}return mem[k]||[]}
+function addH(k,s,n){const h=getH(k).concat([[s,n,new Date().toLocaleDateString('ar-EG')]]);mem[k]=h;try{const o=JSON.parse(localStorage.getItem('u3h')||'{}');o[k]=h;localStorage.setItem('u3h',JSON.stringify(o))}catch(e){}return h}
+const NM={'1':'الدرس 1-3','2':'الدرس 2-3','3':'الدرس 3-3','all':'الدروس الثلاثة مع بعض'};
+function menu(){st.innerHTML='';for(const x in per)delete per[x];document.getElementById('bar').style.width='0';document.getElementById('cnt').textContent='اختر ما تريد حله';document.getElementById('sc').textContent='';
+const c=$('<div class="card"><p class="q">تحب تحل إيه؟</p></div>');
+[['1','الدرس 1-3: أمن المعلومات والتهديدات'],['2','الدرس 2-3: كلمات المرور والمصادقة'],['3','الدرس 3-3: الاحتيال وسياسة أمن المعلومات'],['all','الدروس الثلاثة مع بعض']].forEach(([k,l])=>{const n=k==='all'?ALL.length:ALL.filter(q=>q.l===k).length,h=getH(k);const b=$('<button class="opt"></button>');b.textContent=l+' ('+n+' سؤال)'+(h.length?' - حليته '+h.length+' مرة':'');b.onclick=()=>start(k,document.getElementById('shuf').checked);c.appendChild(b)});
+c.appendChild($('<label class="sub"><input type="checkbox" id="shuf"> ترتيب الأسئلة عشوائي</label>'));st.appendChild(c)}
+function result(){document.getElementById('bar').style.width='100%';document.getElementById('cnt').textContent='انتهى الاختبار';
+const h=addH(mode,score,Q.length),att=h.length,pct=Math.round(score/Q.length*100),best=Math.max(...h.map(x=>x[0]));
+const msg=pct>=85?'ممتاز! أنت متمكن من الدرس.':pct>=60?'كويس! راجع النقاط اللي غلطت فيها وجرب تاني.':'محتاج مراجعة تانية للشرح، وبعدها جرب من جديد.';
+const c=$('<div class="card"><span class="tag"></span><p class="score"></p><p class="msg"></p><ul class="types"></ul><p style="margin:14px 0 0;font-weight:600">محاولاتك في هذا القسم</p><ul class="types hist"></ul></div>');
+c.querySelector('.tag').textContent='دي المحاولة رقم '+att+' في '+NM[mode];c.querySelector('.score').textContent=score+' / '+Q.length;c.querySelector('.msg').textContent=msg;
+const ul=c.querySelector('.types');Object.keys(T).forEach(k=>{if(per[k]){const li=document.createElement('li');li.innerHTML='<span>'+T[k]+'</span><span>'+per[k][0]+' / '+per[k][1]+'</span>';ul.appendChild(li)}});
+const hl=c.querySelector('.hist');h.forEach((x,k)=>{const li=document.createElement('li');li.innerHTML='<span>المحاولة '+(k+1)+' ('+x[2]+')'+(k===h.length-1?' - الحالية':'')+'</span><span>'+x[0]+' / '+x[1]+(x[0]===best?' (الأفضل)':'')+'</span>';hl.appendChild(li)});
+const b=$('<button class="btn">أعد نفس الاختبار</button>');b.onclick=()=>start(mode,shufLast);c.appendChild(b);
+const b2=$('<button class="btn alt">اختر قسمًا آخر</button>');b2.style.marginInlineStart='10px';b2.onclick=menu;c.appendChild(b2);st.appendChild(c)}
+menu();
+</script>
+</body>
+</html>
